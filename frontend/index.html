@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POUkeepQuietSkies.org — Aircraft Noise Monitor, Poughkeepsie NY</title>
+  <meta name="description"
+    content="Tracking aircraft flying below 5,000 feet within 5 miles of KPOU (Hudson Valley Regional Airport, Poughkeepsie NY). Data-driven advocacy for quieter skies.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">
+    <!-- Plane icon -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07
+               A19.5 19.5 0 0 1 4.92 12a19.79 19.79 0 0 1-3.07-8.67
+               A2 2 0 0 1 3.83 1.18h3a2 2 0 0 1 2 1.72
+               c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91
+               a16 16 0 0 0 6.16 6.16l1.27-1.27
+               a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7
+               A2 2 0 0 1 22 16.92z"/>
+    </svg>
+    POUkeepQuietSkies.org
+  </div>
+  <ul class="nav-links">
+    <li><a href="#data">Data</a></li>
+    <li><a href="#map">Map</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <p class="hero-eyebrow">Hudson Valley Regional Airport · KPOU · Poughkeepsie, NY</p>
+  <h1>
+    Aircraft flying below <span class="highlight">5,000&nbsp;ft</span><br>
+    over our community
+  </h1>
+  <p class="hero-sub">
+    Measuring the minutes aircraft spend below 5,000&nbsp;feet within a 5-mile
+    radius of KPOU — because data drives responsible action.
+  </p>
+
+  <div class="hero-big-number" id="hero-minutes">—</div>
+  <div class="hero-big-label">minutes below 5,000 ft in <span id="hero-year">2025</span></div>
+  <div class="hero-big-sub">within 5 statute miles of KPOU</div>
+</section>
+
+<!-- ── Main content ────────────────────────────────────────────────────────── -->
+<main class="container">
+
+  <!-- ── Stat cards ──────────────────────────────────────────────────────── -->
+  <section id="data">
+    <h2 class="section-title">Key Statistics</h2>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">This year</div>
+        <div class="stat-value warn" id="stat-cy-minutes">—</div>
+        <div class="stat-note">minutes below 5,000 ft</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Flights this year</div>
+        <div class="stat-value accent" id="stat-cy-flights">—</div>
+        <div class="stat-note">qualifying passes</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">All-time total</div>
+        <div class="stat-value" id="stat-alltime">—</div>
+        <div class="stat-note">minutes recorded</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Worst single day</div>
+        <div class="stat-value warn" id="stat-worst-day">—</div>
+        <div class="stat-note" id="stat-worst-day-label">—</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Data collection started</div>
+        <div class="stat-value" style="font-size:1.1rem;line-height:1.4" id="stat-since">—</div>
+        <div class="stat-note">
+          <span class="status-badge">
+            <span class="status-dot"></span>
+            Live monitoring
+          </span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Last updated</div>
+        <div class="stat-value" style="font-size:0.95rem;line-height:1.4" id="last-updated">—</div>
+        <div class="stat-note">refreshed every 60 s</div>
+      </div>
+    </div>
+
+    <!-- ── Yearly overview ──────────────────────────────────────────────── -->
+    <div class="chart-container" style="margin-bottom:1rem">
+      <div id="yearly-chart">
+        <div class="loading"><span class="spinner"></span>Loading yearly data…</div>
+      </div>
+    </div>
+
+    <!-- ── Year selector ────────────────────────────────────────────────── -->
+    <div id="year-tabs" class="year-tabs"></div>
+
+    <!-- ── Monthly chart ────────────────────────────────────────────────── -->
+    <div class="chart-container">
+      <div id="monthly-chart">
+        <div class="loading"><span class="spinner"></span>Loading monthly data…</div>
+      </div>
+    </div>
+
+    <!-- ── Daily chart (hidden until month clicked) ──────────────────────── -->
+    <div id="daily-section" hidden style="margin-top:1rem">
+      <div class="chart-container">
+        <h3 class="chart-title" id="daily-title">Daily breakdown</h3>
+        <div id="daily-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Map ─────────────────────────────────────────────────────────────── -->
+  <section id="map-section">
+    <h2 class="section-title">Monitoring Zone</h2>
+    <div id="map"></div>
+    <p class="map-note">
+      The dashed circle marks the 5-statute-mile monitoring radius centered on
+      KPOU (Hudson Valley Regional Airport). All aircraft observed below
+      5,000&nbsp;ft baro altitude and not on the ground within this zone are
+      counted.
+    </p>
+  </section>
+
+  <!-- ── About ───────────────────────────────────────────────────────────── -->
+  <section id="about">
+    <h2 class="section-title">About This Project</h2>
+
+    <div class="about-grid">
+      <div class="about-text">
+        <h3>What we measure</h3>
+        <p>
+          Every aircraft transmitting ADS-B data while flying below
+          <strong>5,000&nbsp;feet</strong> within a <strong>5-statute-mile
+          radius</strong> of KPOU is tracked. We record the continuous duration
+          of each qualifying pass and aggregate it into minutes per day, month,
+          and year.
+        </p>
+        <p>
+          Data is collected in real time via the
+          <a href="https://opensky-network.org" target="_blank" rel="noopener">
+          OpenSky Network</a> — a community-driven, crowd-sourced ADS-B receiver
+          network — and stored locally.
+        </p>
+
+        <h3 style="margin-top:1.25rem">Why it matters</h3>
+        <p>
+          Low-altitude aircraft operations contribute to noise pollution that
+          affects quality of life, property values, sleep, and health outcomes
+          for communities around KPOU. Transparent, publicly accessible data is
+          the foundation for responsible community advocacy.
+        </p>
+        <p>
+          This site does not advocate for closing KPOU. It advocates for
+          data-informed flight procedures, responsible scheduling, and
+          community engagement.
+        </p>
+      </div>
+
+      <div class="cta-box">
+        <h3>Take Action</h3>
+        <p>
+          Use this data to engage with local officials, airport management,
+          and the FAA. Quiet skies are a community right.
+        </p>
+        <div class="cta-links">
+          <a class="cta-link"
+             href="https://www.faa.gov/contact"
+             target="_blank" rel="noopener">
+            File a noise complaint with the FAA
+          </a>
+          <a class="cta-link"
+             href="https://www.nysenate.gov/find-my-senator"
+             target="_blank" rel="noopener">
+            Contact your NY State Senator
+          </a>
+          <a class="cta-link"
+             href="https://www.dutchessny.gov"
+             target="_blank" rel="noopener">
+            Dutchess County government
+          </a>
+          <a class="cta-link"
+             href="https://www.cityofpoughkeepsie.com"
+             target="_blank" rel="noopener">
+            City of Poughkeepsie
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+<footer>
+  <p>
+    <strong>POUkeepQuietSkies.org</strong> &mdash;
+    Community aircraft noise monitoring for Poughkeepsie, NY &middot;
+    Data source: <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky Network</a> &middot;
+    Airport: KPOU (Hudson Valley Regional Airport)
+  </p>
+  <p style="margin-top:0.4rem">
+    Flight data is based on ADS-B transponder transmissions. Not all aircraft
+    are equipped with ADS-B; actual low-altitude activity may be higher.
+  </p>
+</footer>
+
+<!-- ── Scripts ────────────────────────────────────────────────────────────── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>

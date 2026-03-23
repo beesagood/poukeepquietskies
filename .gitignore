@@ -1,0 +1,15 @@
+# Credentials — never commit these
+.env
+credentials.json
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Database (contains real flight data — commit separately if desired)
+data/*.db
+data/*.db-wal
+data/*.db-shm
